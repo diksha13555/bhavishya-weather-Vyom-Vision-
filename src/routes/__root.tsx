@@ -12,9 +12,11 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider } from "@/lib/theme";
+import { AuthProvider } from "@/lib/auth";
 import { Header } from "@/components/Header";
 import { NewsTicker } from "@/components/NewsTicker";
 import { Chatbot } from "@/components/Chatbot";
+import { Footer } from "@/components/Footer";
 
 function NotFoundComponent() {
   return (
@@ -95,14 +97,17 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <div className="min-h-screen flex flex-col">
-          <Header />
-          <NewsTicker />
-          <main className="flex-1">
-            <Outlet />
-          </main>
-          <Chatbot />
-        </div>
+        <AuthProvider>
+          <div className="min-h-screen flex flex-col">
+            <Header />
+            <NewsTicker />
+            <main className="flex-1">
+              <Outlet />
+            </main>
+            <Footer />
+            <Chatbot />
+          </div>
+        </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

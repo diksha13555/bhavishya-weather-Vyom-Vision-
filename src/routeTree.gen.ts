@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SimulatorRouteImport } from './routes/simulator'
+import { Route as RiskRouteImport } from './routes/risk'
 import { Route as MeRouteImport } from './routes/me'
+import { Route as InstrumentsRouteImport } from './routes/instruments'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
@@ -21,9 +23,19 @@ const SimulatorRoute = SimulatorRouteImport.update({
   path: '/simulator',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RiskRoute = RiskRouteImport.update({
+  id: '/risk',
+  path: '/risk',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MeRoute = MeRouteImport.update({
   id: '/me',
   path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstrumentsRoute = InstrumentsRouteImport.update({
+  id: '/instruments',
+  path: '/instruments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -51,7 +63,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
+  '/instruments': typeof InstrumentsRoute
   '/me': typeof MeRoute
+  '/risk': typeof RiskRoute
   '/simulator': typeof SimulatorRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -59,7 +73,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
+  '/instruments': typeof InstrumentsRoute
   '/me': typeof MeRoute
+  '/risk': typeof RiskRoute
   '/simulator': typeof SimulatorRoute
   '/api/chat': typeof ApiChatRoute
 }
@@ -68,21 +84,41 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
+  '/instruments': typeof InstrumentsRoute
   '/me': typeof MeRoute
+  '/risk': typeof RiskRoute
   '/simulator': typeof SimulatorRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard' | '/me' | '/simulator' | '/api/chat'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/instruments'
+    | '/me'
+    | '/risk'
+    | '/simulator'
+    | '/api/chat'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/me' | '/simulator' | '/api/chat'
+  to:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/instruments'
+    | '/me'
+    | '/risk'
+    | '/simulator'
+    | '/api/chat'
   id:
     | '__root__'
     | '/'
     | '/auth'
     | '/dashboard'
+    | '/instruments'
     | '/me'
+    | '/risk'
     | '/simulator'
     | '/api/chat'
   fileRoutesById: FileRoutesById
@@ -91,7 +127,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
+  InstrumentsRoute: typeof InstrumentsRoute
   MeRoute: typeof MeRoute
+  RiskRoute: typeof RiskRoute
   SimulatorRoute: typeof SimulatorRoute
   ApiChatRoute: typeof ApiChatRoute
 }
@@ -105,11 +143,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SimulatorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/risk': {
+      id: '/risk'
+      path: '/risk'
+      fullPath: '/risk'
+      preLoaderRoute: typeof RiskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/me': {
       id: '/me'
       path: '/me'
       fullPath: '/me'
       preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/instruments': {
+      id: '/instruments'
+      path: '/instruments'
+      fullPath: '/instruments'
+      preLoaderRoute: typeof InstrumentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -147,7 +199,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
+  InstrumentsRoute: InstrumentsRoute,
   MeRoute: MeRoute,
+  RiskRoute: RiskRoute,
   SimulatorRoute: SimulatorRoute,
   ApiChatRoute: ApiChatRoute,
 }
