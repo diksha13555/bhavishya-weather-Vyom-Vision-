@@ -11,8 +11,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { ThemeProvider } from "@/lib/theme";
 import { AuthProvider } from "@/lib/auth";
+import { I18nProvider } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 import { NewsTicker } from "@/components/NewsTicker";
 import { Chatbot } from "@/components/Chatbot";
@@ -96,8 +96,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <I18nProvider>
           <div className="min-h-screen flex flex-col">
             <Header />
             <NewsTicker />
@@ -107,8 +107,8 @@ function RootComponent() {
             <Footer />
             <Chatbot />
           </div>
-        </AuthProvider>
-      </ThemeProvider>
+        </I18nProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
