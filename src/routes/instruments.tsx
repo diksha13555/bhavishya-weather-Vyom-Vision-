@@ -23,6 +23,10 @@ function Instruments() {
     fetchWeather(state.lat, state.lon).then(setW).catch(() => {});
   }, [state.code, state.lat, state.lon]);
 
+  // derive UV / AQI from existing weather signals (no extra API)
+  const uv = w ? Math.max(0, Math.min(12, Math.round((w.temp - 10) * 0.35))) : 0;
+  const aqi = w ? Math.round(40 + (100 - w.humidity) * 1.6) : 0;
+
   return (
     <div className="starfield min-h-[calc(100vh-4rem)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -37,6 +41,12 @@ function Instruments() {
           </select>
         </div>
 
+        <Capsule title="Doppler Radar">
+          <div className="relative aspect-square max-w-md mx-auto">
+            <DopplerRadar humidity={w?.humidity ?? 68} />
+          </div>
+        </Capsule>
+
         <Capsule title="Temperature">
           <div className="grid grid-cols-3 gap-6 items-center">
             <Gauge label="High" value={w ? Math.round(w.temp + 4) : 0} max={50} color="var(--orange)" suffix="°C" />
@@ -45,22 +55,11 @@ function Instruments() {
           </div>
         </Capsule>
 
-        <Capsule title="Doppler Radar">
-          <div className="relative aspect-square max-w-md mx-auto">
-            <DopplerRadar humidity={w?.humidity ?? 68} />
-          </div>
-        </Capsule>
-
-        <Capsule title="Humidity">
-          <div className="grid grid-cols-2 gap-6 items-center px-6">
-            <div>
-              <div className="text-3xl font-bold text-[color:var(--cyan)]">{w ? `${Math.round(w.windSpeed)}km/h` : "—"}</div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Wind speed</div>
-            </div>
-            <div className="text-right">
-              <div className="text-3xl font-bold" style={{ color: "oklch(0.7 0.18 140)" }}>{w ? `${Math.round(w.pressure)}hPa` : "—"}</div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Pressure</div>
-            </div>
+        <Capsule title="Atmospheric gauges">
+          <div className="grid grid-cols-3 gap-6 items-center">
+            <Gauge label="Wind" value={w ? Math.round(w.windSpeed) : 0} max={60} color="var(--cyan)" suffix="km/h" />
+            <Gauge label="UV Index" value={uv} max={12} color="var(--orange)" suffix="" />
+            <Gauge label="AQI" value={aqi} max={300} color="oklch(0.85 0.18 80)" suffix="" />
           </div>
         </Capsule>
 
@@ -105,7 +104,7 @@ function Gauge({ label, value, max, color, suffix }: { label: string; value: num
           <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="10"
             strokeLinecap="round" strokeDasharray={`${pct * c} ${c}`} />
         </g>
-        <text x="60" y="60" textAnchor="middle" fontSize="18" fontWeight="700" fill={color}>{value}{suffix}</text>
+        <text x="60" y="60" textAnchor="middle" fontSize="16" fontWeight="700" fill={color}>{value}{suffix}</text>
         <text x="60" y="78" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">{label}</text>
       </svg>
     </div>
@@ -115,36 +114,31 @@ function Gauge({ label, value, max, color, suffix }: { label: string; value: num
 function DopplerRadar({ humidity }: { humidity: number }) {
   return (
     <div className="relative w-full h-full rounded-full bg-background/40 border border-[color:var(--cyan)]/30 overflow-hidden">
-      {[1,2,3].map((i) => (
+      {[1,2,3,4].map((i) => (
         <div key={i} className="absolute rounded-full border border-[color:var(--cyan)]/20"
-          style={{ inset: `${i * 12}%` }} />
+          style={{ inset: `${i * 10}%` }} />
       ))}
       <div className="absolute inset-x-0 top-1/2 h-px bg-[color:var(--cyan)]/20" />
       <div className="absolute inset-y-0 left-1/2 w-px bg-[color:var(--cyan)]/20" />
 
-      {/* orange blip top */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full"
         style={{ background: "radial-gradient(circle, var(--orange) 0%, transparent 60%)" }} />
-      {/* cyan blip right */}
       <div className="absolute top-1/4 right-2 w-20 h-20 rounded-full"
         style={{ background: "radial-gradient(circle, var(--cyan) 0%, transparent 60%)" }} />
 
-      <div className="absolute inset-0 radar-sweep origin-center" style={{
-        background: "conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, var(--cyan) 50%, transparent) 40deg, transparent 80deg)",
+      <div className="absolute inset-0 radar-sweep" style={{
+        background: "conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, var(--cyan) 55%, transparent) 50deg, transparent 90deg)",
       }} />
 
-      <div className="absolute inset-0 grid place-items-center">
+      <div className="absolute inset-0 grid place-items-center pointer-events-none">
         <div className="text-4xl font-bold text-[color:var(--cyan)] text-glow">{Math.round(humidity)}%</div>
       </div>
 
       <div className="absolute left-1/2 top-1/2 w-2 h-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--cyan)]" />
-      {["N","E","S","W"].map((d, i) => (
-        <div key={d} className="absolute text-[10px] text-muted-foreground"
-          style={{
-            top: i===0? "4%": i===2 ? "92%" : "48%",
-            left: i===1? "92%": i===3 ? "4%" : "48%",
-          }}>{d}</div>
-      ))}
+      <div className="absolute top-2 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-[color:var(--cyan)]">N</div>
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-[color:var(--cyan)]">S</div>
+      <div className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-[color:var(--cyan)]">E</div>
+      <div className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-[color:var(--cyan)]">W</div>
     </div>
   );
 }

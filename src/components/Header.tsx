@@ -1,24 +1,19 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Moon, Sun, Languages, LogOut, User as UserIcon, Radar } from "lucide-react";
-import { useTheme } from "@/lib/theme";
+import { Languages, LogOut, User as UserIcon, Radar } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useI18n, ACTIVE_LANGS, SOON_LANGS } from "@/lib/i18n";
 import { useState } from "react";
 import logoImg from "@/assets/earth.jpg";
 
-const ACTIVE_LANGS = [
-  "English","Hindi","Tamil","Kannada","Telugu","Malayalam",
-  "Marathi","Gujarati","Odia","Bengali","Assamese","Punjabi",
-];
-const SOON_LANGS = ["Manipuri","Mizo","Kashmiri","Nyishi"];
-
 export function Header() {
-  const { theme, toggle } = useTheme();
   const { location } = useRouterState();
   const { user, signOut } = useAuth();
+  const { lang, setLang, t } = useI18n();
   const navigate = useNavigate();
-  const [lang, setLang] = useState("English");
   const [openLang, setOpenLang] = useState(false);
   const [openUser, setOpenUser] = useState(false);
+
+  const current = ACTIVE_LANGS.find((l) => l.code === lang) ?? ACTIVE_LANGS[0];
 
   const link = (to: string, label: string) => (
     <Link
@@ -32,8 +27,6 @@ export function Header() {
       {label}
     </Link>
   );
-
-  const myRegionLabel = user ? "My Region" : "Locate Me";
 
   return (
     <header className="sticky top-0 z-50 glass border-b border-border">
@@ -49,11 +42,12 @@ export function Header() {
         </Link>
 
         <nav className="flex items-center gap-1.5">
-          {link("/", "Overview")}
-          {link("/dashboard", "States")}
-          {link("/risk", "Risk model")}
-          {link("/instruments", "Instruments")}
-          {link("/me", myRegionLabel)}
+          {link("/", t("overview"))}
+          {link("/dashboard", t("states"))}
+          {link("/risk", t("risk"))}
+          {link("/simulator", t("simulator"))}
+          {link("/instruments", t("instruments"))}
+          {link("/me", user ? t("myRegion") : t("locateMe"))}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -62,18 +56,18 @@ export function Header() {
               onClick={() => setOpenLang((v) => !v)}
               className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border border-border hover:bg-secondary"
             >
-              <Languages size={14} /> {lang === "English" ? "EN" : lang.slice(0,3)}
+              <Languages size={14} /> {current.short}
             </button>
             {openLang && (
-              <div className="absolute right-0 mt-1 glass rounded-lg p-1 max-h-80 overflow-y-auto w-44 z-50">
+              <div className="absolute right-0 mt-1 glass rounded-lg p-1 max-h-80 overflow-y-auto w-48 z-50">
                 {ACTIVE_LANGS.map((l) => (
-                  <button key={l} onClick={() => { setLang(l); setOpenLang(false); }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded text-sm hover:bg-secondary ${lang===l?"text-[color:var(--orange)]":""}`}>
-                    {l}
+                  <button key={l.code} onClick={() => { setLang(l.code); setOpenLang(false); }}
+                    className={`w-full text-left px-2.5 py-1.5 rounded text-sm hover:bg-secondary ${lang===l.code?"text-[color:var(--orange)]":""}`}>
+                    {l.label}
                   </button>
                 ))}
                 <div className="mt-1 pt-1 border-t border-border">
-                  <div className="px-2.5 py-1 text-[10px] uppercase tracking-widest text-muted-foreground">Coming Soon</div>
+                  <div className="px-2.5 py-1 text-[10px] uppercase tracking-widest text-muted-foreground">{t("comingSoon")}</div>
                   {SOON_LANGS.map((l) => (
                     <div key={l} className="px-2.5 py-1.5 text-sm text-muted-foreground/50 cursor-not-allowed">{l}</div>
                   ))}
@@ -81,10 +75,6 @@ export function Header() {
               </div>
             )}
           </div>
-
-          <button onClick={toggle} className="p-2 rounded-full border border-border hover:bg-secondary" aria-label="Toggle theme">
-            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
 
           {user ? (
             <div className="relative">
@@ -98,18 +88,18 @@ export function Header() {
               {openUser && (
                 <div className="absolute right-0 mt-1 glass rounded-lg p-1 w-44 z-50">
                   <Link to="/me" onClick={() => setOpenUser(false)} className="flex items-center gap-2 px-2.5 py-2 rounded text-sm hover:bg-secondary">
-                    <UserIcon size={14} /> Profile
+                    <UserIcon size={14} /> {t("profile")}
                   </Link>
                   <button onClick={async () => { setOpenUser(false); await signOut(); navigate({ to: "/" }); }}
                     className="w-full flex items-center gap-2 px-2.5 py-2 rounded text-sm hover:bg-secondary text-left">
-                    <LogOut size={14} /> Log out
+                    <LogOut size={14} /> {t("logOut")}
                   </button>
                 </div>
               )}
             </div>
           ) : (
             <Link to="/auth" className="text-xs px-3.5 py-2 rounded-full bg-[color:var(--orange)] text-[color:var(--accent-foreground)] font-semibold glow-orange flex items-center gap-1.5">
-              <Radar size={13} /> Sign in
+              <Radar size={13} /> {t("signIn")}
             </Link>
           )}
         </div>
