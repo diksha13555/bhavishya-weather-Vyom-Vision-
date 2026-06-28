@@ -200,6 +200,14 @@ function Me() {
                       <div className="text-xs text-muted-foreground mt-2">Acquiring satellites…</div>
                     </div>
                   )}
+                  {phase === "error" && (
+                    <div className="relative text-center max-w-xs">
+                      <AlertTriangle className="mx-auto text-destructive" />
+                      <div className="text-sm font-semibold mt-2">Couldn't lock GPS signal</div>
+                      <div className="text-xs text-muted-foreground mt-1">Check location permissions or your network and try again.</div>
+                      <button onClick={locate} className="mt-3 px-4 py-1.5 rounded-full bg-[color:var(--orange)] text-[color:var(--accent-foreground)] text-xs font-semibold">Retry</button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-4 flex justify-between text-[11px] text-muted-foreground">
@@ -216,9 +224,9 @@ function Me() {
                 <div className="flex items-center gap-2 mb-3"><Heart size={14} className="text-[color:var(--orange)]" /><span className="font-semibold text-sm">Saved regions</span></div>
                 <div className="space-y-2">
                   {savedRegions.map((r) => (
-                    <div key={r} className="flex items-center justify-between px-3 py-2 rounded-lg border border-border">
-                      <span className="text-sm">{r}</span>
-                      <button onClick={() => removeRegion(r)} className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1"><Trash2 size={12} />Remove</button>
+                    <div key={r} className="flex items-center justify-between px-3 py-2 rounded-lg border border-[color:var(--cyan)]/30 bg-background/40">
+                      <span className="text-sm font-medium text-foreground">{r}</span>
+                      <button onClick={() => removeRegion(r)} className="text-xs text-foreground/70 hover:text-destructive flex items-center gap-1"><Trash2 size={12} />Remove</button>
                     </div>
                   ))}
                   {savedRegions.length === 0 && <div className="text-xs text-muted-foreground">No saved regions yet.</div>}
