@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Thermometer, Droplets, Wind, Cloud, Gauge, CloudRain, FileDown, History } from "lucide-react";
 import type { StateInfo } from "@/lib/india-data";
 import { fetchWeather, type Weather } from "@/lib/weather";
+import { useI18n } from "@/lib/i18n";
 
 const HISTORY_MATCHES = [
   { event: "2015 Andhra Heatwave", sim: 89 },
@@ -12,6 +13,7 @@ const HISTORY_MATCHES = [
 ];
 
 export function WeatherCard({ state }: { state: StateInfo }) {
+  const { t } = useI18n();
   const [w, setW] = useState<Weather | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
@@ -27,10 +29,7 @@ export function WeatherCard({ state }: { state: StateInfo }) {
   }, [state.code, state.lat, state.lon]);
 
   const match = HISTORY_MATCHES[Math.floor(Math.random() * HISTORY_MATCHES.length)];
-
-  const exportPdf = () => {
-    window.print();
-  };
+  const exportPdf = () => { window.print(); };
 
   return (
     <motion.div
@@ -40,45 +39,41 @@ export function WeatherCard({ state }: { state: StateInfo }) {
     >
       <div className="flex items-baseline justify-between">
         <div>
-          <div className="text-xs uppercase tracking-widest text-muted-foreground">Live · Open-Meteo</div>
+          <div className="text-xs uppercase tracking-widest text-muted-foreground">{t("liveOpenMeteo")}</div>
           <h2 className="text-2xl font-bold mt-0.5">{state.name}</h2>
         </div>
         <button onClick={exportPdf} className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border hover:bg-secondary transition">
-          <FileDown size={14} /> Policy Brief
+          <FileDown size={14} /> {t("policyBrief")}
         </button>
       </div>
 
-      {loading && <div className="mt-8 text-center text-muted-foreground text-sm animate-pulse">Pinging satellite…</div>}
-      {err && <div className="mt-4 text-sm text-destructive">Couldn't reach weather grid: {err}</div>}
+      {loading && <div className="mt-8 text-center text-muted-foreground text-sm animate-pulse">{t("pingingSatellite")}</div>}
+      {err && <div className="mt-4 text-sm text-destructive">{t("cannotReachGrid")}: {err}</div>}
 
       {w && (
         <>
           <div className="mt-5 flex items-center gap-4">
-            <div className="text-6xl font-bold text-[color:var(--cyan)] text-glow">
-              {Math.round(w.temp)}°
-            </div>
+            <div className="text-6xl font-bold text-[color:var(--cyan)] text-glow">{Math.round(w.temp)}°</div>
             <div className="text-sm text-muted-foreground">
               <div>{w.description}</div>
-              <div className="opacity-70">Feels like {Math.round(w.feelsLike)}°C</div>
+              <div className="opacity-70">{t("feelsLike")} {Math.round(w.feelsLike)}°C</div>
             </div>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-            <Stat icon={<Droplets size={16} />} label="Humidity" value={`${w.humidity}%`} />
-            <Stat icon={<Wind size={16} />} label="Wind" value={`${w.windSpeed.toFixed(1)} km/h`} />
-            <Stat icon={<CloudRain size={16} />} label="Rain (1h)" value={`${w.rain} mm`} />
-            <Stat icon={<Cloud size={16} />} label="Cloud" value={`${w.cloud}%`} />
-            <Stat icon={<Gauge size={16} />} label="Pressure" value={`${Math.round(w.pressure)} hPa`} />
-            <Stat icon={<Thermometer size={16} />} label="Heat Idx" value={`${Math.round(w.feelsLike)}°C`} />
+            <Stat icon={<Droplets size={16} />} label={t("humidity")} value={`${w.humidity}%`} />
+            <Stat icon={<Wind size={16} />} label={t("wind")} value={`${w.windSpeed.toFixed(1)} km/h`} />
+            <Stat icon={<CloudRain size={16} />} label={t("rain1h")} value={`${w.rain} mm`} />
+            <Stat icon={<Cloud size={16} />} label={t("cloud")} value={`${w.cloud}%`} />
+            <Stat icon={<Gauge size={16} />} label={t("pressure")} value={`${Math.round(w.pressure)} hPa`} />
+            <Stat icon={<Thermometer size={16} />} label={t("heatIdx")} value={`${Math.round(w.feelsLike)}°C`} />
           </div>
 
           <div className="mt-5 rounded-xl border border-[color:var(--orange)]/40 bg-[color:var(--orange)]/10 p-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-[color:var(--orange)] uppercase tracking-wider">
-              <History size={14} /> History Match
+              <History size={14} /> {t("historyMatch")}
             </div>
-            <div className="mt-1 text-sm">
-              Patterns share <span className="font-bold text-[color:var(--orange)]">{match.sim}%</span> similarity with the <span className="font-semibold">{match.event}</span>.
-            </div>
+            <div className="mt-1 text-sm">{t("historyMatchText", { pct: match.sim, event: match.event })}</div>
           </div>
         </>
       )}

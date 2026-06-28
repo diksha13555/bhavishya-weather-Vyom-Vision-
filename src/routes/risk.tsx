@@ -29,8 +29,9 @@ function Risk() {
 
   const aqi = LAYERS.find(l => l.id === "aqi")!.pct[selected as keyof typeof LAYERS[3]["pct"]];
   const heat = LAYERS.find(l => l.id === "heat")!.pct[selected as keyof typeof LAYERS[0]["pct"]];
-  const cause = aqi > 80 ? "stubble burning & low wind" : heat > 80 ? "extreme insolation" : "monsoon trough activity";
-  const warning = `Warning: AQI levels in ${selected} are exceeding safe limits by ${Math.max(0, aqi - 50)}% due to ${cause}.`;
+  const cause = aqi > 80 ? t("causeStubble") : heat > 80 ? t("causeHeat") : t("causeMonsoon");
+  const warning = t("warningTpl", { state: selected, pct: Math.max(0, aqi - 50), cause });
+
 
   return (
     <div className="starfield min-h-[calc(100vh-4rem)]">
@@ -77,7 +78,7 @@ function Risk() {
           </div>
 
           <div className="glass rounded-2xl p-5">
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">{selected} · live indicators</div>
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">{selected} · {t("liveIndicators")}</div>
             <ul className="space-y-2 text-sm">
               {LAYERS.filter(l => l.id !== "cyclone").map((l) => {
                 const val = l.pct[selected as keyof typeof l.pct];

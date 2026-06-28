@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { fetchWeather, type Weather } from "@/lib/weather";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/me")({
   head: () => ({
@@ -18,24 +19,14 @@ export const Route = createFileRoute("/me")({
   component: Me,
 });
 
-const NAV = [
-  { id: "dash", icon: LayoutDashboard, label: "Dashboard", sub: "Overview" },
-  { id: "map", icon: MapIcon, label: "Live Map", sub: "Real-time Monitoring" },
-  { id: "wx", icon: Cloud, label: "Weather", sub: "Forecast & Analysis" },
-  { id: "alerts", icon: AlertTriangle, label: "Alerts", sub: "Critical Notifications", badge: 2 },
-  { id: "sat", icon: Satellite, label: "Satellite Data", sub: "Imagery & Layers" },
-  { id: "rep", icon: FileText, label: "Reports", sub: "Analytics & Logs" },
-  { id: "set", icon: Cog, label: "Settings", sub: "Preferences" },
-  { id: "help", icon: HelpCircle, label: "Help & Support", sub: "Documentation" },
-];
-
-const SAVED_REGIONS = ["Mumbai", "Bengaluru"];
 const ALERT_SUBS = ["Cyclone", "Heatwave", "Flood", "AQI > 150", "Drought"];
+const SAVED_REGIONS = ["Mumbai", "Bengaluru"];
 
 type Pos = { lat: number; lon: number; accuracy: number; place: string; elevation: number };
 
 function Me() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [phase, setPhase] = useState<"locating" | "ready" | "error">("locating");
   const [pos, setPos] = useState<Pos | null>(null);
   const [wx, setWx] = useState<Weather | null>(null);
@@ -44,19 +35,28 @@ function Me() {
   const [subs, setSubs] = useState<Record<string, boolean>>(Object.fromEntries(ALERT_SUBS.map(a => [a, true])));
   const [nextPass, setNextPass] = useState(272);
 
+  const NAV = [
+    { id: "dash", icon: LayoutDashboard, label: t("navDash"), sub: t("navDashSub") },
+    { id: "map", icon: MapIcon, label: t("navMap"), sub: t("navMapSub") },
+    { id: "wx", icon: Cloud, label: t("navWx"), sub: t("navWxSub") },
+    { id: "alerts", icon: AlertTriangle, label: t("navAlerts"), sub: t("navAlertsSub"), badge: 2 },
+    { id: "sat", icon: Satellite, label: t("navSat"), sub: t("navSatSub") },
+    { id: "rep", icon: FileText, label: t("navRep"), sub: t("navRepSub") },
+    { id: "set", icon: Cog, label: t("navSet"), sub: t("navSetSub") },
+    { id: "help", icon: HelpCircle, label: t("navHelp"), sub: t("navHelpSub") },
+  ];
+
   useEffect(() => {
-    const t = setInterval(() => setTick((v) => v + 1), 1000);
+    const tm = setInterval(() => setTick((v) => v + 1), 1000);
     const np = setInterval(() => setNextPass((v) => (v > 0 ? v - 1 : 600)), 1000);
-    return () => { clearInterval(t); clearInterval(np); };
+    return () => { clearInterval(tm); clearInterval(np); };
   }, []);
 
   const locate = () => {
     setPhase("locating"); setPos(null); setWx(null);
-    // Hard timeout so we NEVER hang forever — fall back to Patiala
     const timeout = setTimeout(() => {
       finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 });
     }, 2800);
-    // Defensive: if even the fallback hasn't resolved in 9s, surface an error UI
     const errorGuard = setTimeout(() => {
       setPhase((p) => (p === "locating" ? "error" : p));
     }, 9000);
@@ -77,7 +77,6 @@ function Me() {
         { timeout: 2500, enableHighAccuracy: false }
       );
     } else {
-      // No geolocation API at all
       done();
       finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 });
     }
@@ -85,14 +84,11 @@ function Me() {
 
   const finalize = async (p: Pos) => {
     setPos(p);
-    try {
-      const w = await fetchWeather(p.lat, p.lon);
-      setWx(w);
-    } catch { /* still show position */ }
+    try { const w = await fetchWeather(p.lat, p.lon); setWx(w); } catch {}
     setPhase("ready");
   };
 
-  useEffect(() => { locate(); /* auto-run on mount */ // eslint-disable-next-line
+  useEffect(() => { locate(); // eslint-disable-next-line
   }, []);
 
   const removeRegion = (r: string) => setSavedRegions((s) => s.filter(x => x !== r));
@@ -100,29 +96,29 @@ function Me() {
   const mm = String(Math.floor(nextPass / 60)).padStart(2, "0");
   const ss = String(nextPass % 60).padStart(2, "0");
   const time = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  const firstName = user?.user_metadata?.full_name?.split(" ")[0] ?? t("officer");
+  const placeShort = pos?.place.split(",")[0] ?? "—";
 
   return (
     <div className="starfield min-h-[calc(100vh-4rem)]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6">
-        {/* Account banner (matches screenshot 4) */}
         {user && (
           <div className="glass rounded-2xl p-5 mb-5 flex items-center justify-between flex-wrap gap-3">
             <div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Signed in as</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{t("signedInAs")}</div>
               <div className="font-semibold text-lg">{user.email}</div>
             </div>
             <button onClick={locate} className="px-4 py-2 rounded-full bg-[color:var(--orange)] text-[color:var(--accent-foreground)] glow-orange text-sm font-semibold flex items-center gap-2">
-              <MapPin size={14} /> Locate me
+              <MapPin size={14} /> {t("locateMeBtn")}
             </button>
           </div>
         )}
 
         <div className="grid grid-cols-1 xl:grid-cols-[200px_1fr_340px] gap-4">
-          {/* SIDEBAR */}
           <aside className="glass rounded-2xl p-3 self-start">
             <div className="px-3 py-2 mb-2">
               <div className="text-xs font-bold text-[color:var(--orange)]">Bhuvan</div>
-              <div className="text-[10px] text-muted-foreground">Personal Command Center</div>
+              <div className="text-[10px] text-muted-foreground">{t("personalCC")}</div>
             </div>
             <div className="space-y-0.5">
               {NAV.map((n) => {
@@ -143,51 +139,47 @@ function Me() {
               })}
             </div>
             <div className="mt-4 p-3 rounded-xl border border-border">
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">System Status</div>
-              <div className="text-xs text-[color:var(--cyan)] font-semibold mt-1">All Systems Operational</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{t("systemStatus")}</div>
+              <div className="text-xs text-[color:var(--cyan)] font-semibold mt-1">{t("allOperational")}</div>
               <div className="mt-2 h-16 rounded-md relative overflow-hidden bg-background/50 grid place-items-center">
                 <RadarSweep small />
               </div>
-              <div className="text-[10px] text-muted-foreground mt-2">Last Updated: {time}</div>
+              <div className="text-[10px] text-muted-foreground mt-2">{t("lastUpdated")}: {time}</div>
             </div>
           </aside>
 
-          {/* MAIN */}
           <div className="space-y-4">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div>
-                <h1 className="text-2xl font-bold">Welcome back, {user?.user_metadata?.full_name?.split(" ")[0] ?? "Officer"}</h1>
-                <p className="text-sm text-muted-foreground">Your monitoring zone is synced to your location.</p>
+                <h1 className="text-2xl font-bold">{t("welcomeBack")} {firstName}</h1>
+                <p className="text-sm text-muted-foreground">{t("zoneSynced")}</p>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <Pill icon={<MapPin size={12} />} label={pos?.place ?? "Locating…"} />
-                <Pill icon={<Satellite size={12} />} label="ISRO SATNET" sub="LINK: SECURE" />
+                <Pill icon={<MapPin size={12} />} label={pos?.place ?? t("locating")} />
+                <Pill icon={<Satellite size={12} />} label="ISRO SATNET" sub={t("linkSecure")} />
                 <button className="relative p-2 rounded-full border border-border hover:bg-secondary">
                   <Bell size={14} />
                   <span className="absolute -top-1 -right-1 w-4 h-4 text-[9px] grid place-items-center bg-destructive text-destructive-foreground rounded-full">2</span>
                 </button>
-                <Pill avatar={(user?.email ?? "OC")[0].toUpperCase()} label={user?.user_metadata?.full_name ?? "Officer"} sub="Command Access" />
+                <Pill avatar={(user?.email ?? "OC")[0].toUpperCase()} label={user?.user_metadata?.full_name ?? t("officer")} sub={t("commandAccess")} />
               </div>
             </div>
 
-            {/* Live map panel */}
             <div className="glass rounded-2xl p-5 relative overflow-hidden min-h-[460px]">
               <div className="absolute inset-0 starfield opacity-60" />
               <div className="relative">
                 <div className="flex items-start gap-3 max-w-md glass rounded-xl p-3 mb-4 border-[color:var(--cyan)]/40 border">
                   <div className="w-14 h-14 shrink-0"><RadarSweep small /></div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-widest text-[color:var(--cyan)]">Initialize Local GPS</div>
+                    <div className="text-[10px] uppercase tracking-widest text-[color:var(--cyan)]">{t("initGps")}</div>
                     <div className="text-sm mt-0.5">
-                      {phase === "locating" ? "Acquiring satellites… Locking coordinates…" : pos ? `Locked to ${pos.place}` : "Tap Locate me to begin"}
+                      {phase === "locating" ? t("acquiringSats") : pos ? t("lockedTo", { place: pos.place }) : t("tapLocate")}
                     </div>
                   </div>
                 </div>
 
                 <div className="relative h-72 rounded-xl grid place-items-center">
-                  <div className="absolute inset-0 grid place-items-center opacity-50">
-                    <RadarSweep />
-                  </div>
+                  <div className="absolute inset-0 grid place-items-center opacity-50"><RadarSweep /></div>
                   {phase === "ready" && pos && (
                     <div className="relative text-center">
                       <div className="text-4xl font-bold text-[color:var(--cyan)] text-glow tracking-wider">{(pos.place.split(",")[0] || "HOME").toUpperCase()}</div>
@@ -197,43 +189,42 @@ function Me() {
                   {phase === "locating" && (
                     <div className="relative text-center">
                       <Loader2 className="animate-spin mx-auto text-[color:var(--cyan)]" />
-                      <div className="text-xs text-muted-foreground mt-2">Acquiring satellites…</div>
+                      <div className="text-xs text-muted-foreground mt-2">{t("acquiringShort")}</div>
                     </div>
                   )}
                   {phase === "error" && (
                     <div className="relative text-center max-w-xs">
                       <AlertTriangle className="mx-auto text-destructive" />
-                      <div className="text-sm font-semibold mt-2">Couldn't lock GPS signal</div>
-                      <div className="text-xs text-muted-foreground mt-1">Check location permissions or your network and try again.</div>
-                      <button onClick={locate} className="mt-3 px-4 py-1.5 rounded-full bg-[color:var(--orange)] text-[color:var(--accent-foreground)] text-xs font-semibold">Retry</button>
+                      <div className="text-sm font-semibold mt-2">{t("gpsFailTitle")}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{t("gpsFailHint")}</div>
+                      <button onClick={locate} className="mt-3 px-4 py-1.5 rounded-full bg-[color:var(--orange)] text-[color:var(--accent-foreground)] text-xs font-semibold">{t("retry")}</button>
                     </div>
                   )}
                 </div>
 
                 <div className="mt-4 flex justify-between text-[11px] text-muted-foreground">
                   <span>{pos ? `${pos.lat.toFixed(4)}° N, ${pos.lon.toFixed(4)}° E` : "—"}</span>
-                  <span>Accuracy: {pos?.accuracy ?? "—"}m 🔒</span>
-                  <span>Elevation: {pos?.elevation ?? "—"}m</span>
+                  <span>{t("accuracy")}: {pos?.accuracy ?? "—"}m 🔒</span>
+                  <span>{t("elevation")}: {pos?.elevation ?? "—"}m</span>
                 </div>
               </div>
             </div>
 
-            {/* Saved regions + alert subs */}
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="glass rounded-2xl p-5">
-                <div className="flex items-center gap-2 mb-3"><Heart size={14} className="text-[color:var(--orange)]" /><span className="font-semibold text-sm">Saved regions</span></div>
+                <div className="flex items-center gap-2 mb-3"><Heart size={14} className="text-[color:var(--orange)]" /><span className="font-semibold text-sm">{t("savedRegions")}</span></div>
                 <div className="space-y-2">
                   {savedRegions.map((r) => (
                     <div key={r} className="flex items-center justify-between px-3 py-2 rounded-lg border border-[color:var(--cyan)]/30 bg-background/40">
                       <span className="text-sm font-medium text-foreground">{r}</span>
-                      <button onClick={() => removeRegion(r)} className="text-xs text-foreground/70 hover:text-destructive flex items-center gap-1"><Trash2 size={12} />Remove</button>
+                      <button onClick={() => removeRegion(r)} className="text-xs text-foreground/70 hover:text-destructive flex items-center gap-1"><Trash2 size={12} />{t("remove")}</button>
                     </div>
                   ))}
-                  {savedRegions.length === 0 && <div className="text-xs text-muted-foreground">No saved regions yet.</div>}
+                  {savedRegions.length === 0 && <div className="text-xs text-muted-foreground">{t("noSavedRegions")}</div>}
                 </div>
               </div>
               <div className="glass rounded-2xl p-5">
-                <div className="flex items-center gap-2 mb-3"><Bell size={14} className="text-[color:var(--orange)]" /><span className="font-semibold text-sm">Alert subscriptions</span></div>
+                <div className="flex items-center gap-2 mb-3"><Bell size={14} className="text-[color:var(--orange)]" /><span className="font-semibold text-sm">{t("alertSubs")}</span></div>
                 <div className="flex flex-wrap gap-2">
                   {ALERT_SUBS.map((a) => (
                     <button key={a} onClick={() => setSubs(s => ({ ...s, [a]: !s[a] }))}
@@ -247,11 +238,10 @@ function Me() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN */}
           <div className="space-y-4">
             <div className="glass rounded-2xl overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-border">
-                <div className="text-xs font-semibold">Local Map · {pos?.place.split(",")[0] ?? "—"}</div>
+                <div className="text-xs font-semibold">{t("localMap")} · {placeShort}</div>
                 <span className="text-[10px] bg-[color:var(--cyan)]/20 text-[color:var(--cyan)] px-2 py-0.5 rounded">LIVE 🔒</span>
               </div>
               <div className="aspect-[4/3] relative bg-background"
@@ -261,63 +251,62 @@ function Me() {
             </div>
 
             <div className="glass rounded-2xl p-4">
-              <div className="text-xs font-semibold mb-2">T+1 Local Forecast</div>
+              <div className="text-xs font-semibold mb-2">{t("t1Forecast")}</div>
               <div className="flex items-center gap-2 mb-2">
                 <Cloud className="text-[color:var(--cyan)]" size={28} />
                 <div>
                   <div className="text-sm">{pos?.place ?? "—"}</div>
-                  <div className="text-[10px] text-muted-foreground">{wx?.description ?? "Loading…"}</div>
+                  <div className="text-[10px] text-muted-foreground">{wx?.description ?? t("loadingDots")}</div>
                 </div>
               </div>
               <div className="flex items-end justify-between mt-2">
-                <div className="text-xs text-muted-foreground">Expected localized rainfall<br />over the next 48 hours</div>
+                <div className="text-xs text-muted-foreground">{t("expectedRain")}</div>
                 <div className="text-4xl font-bold text-[color:var(--cyan)]">{wx ? Math.round(wx.rain * 10) : 15}<span className="text-xs ml-1">mm</span></div>
               </div>
               <div className="grid grid-cols-4 gap-2 mt-3 text-[10px]">
-                <Mini icon={<Droplets size={12} />} label="Humidity" value={`${wx?.humidity ?? 78}%`} />
-                <Mini icon={<Thermometer size={12} />} label="Max Temp" value={`${wx ? Math.round(wx.temp + 2) : 32}°C`} />
-                <Mini icon={<Thermometer size={12} />} label="Min Temp" value={`${wx ? Math.round(wx.temp - 6) : 24}°C`} />
-                <Mini icon={<Wind size={12} />} label="Wind" value={`${wx ? Math.round(wx.windSpeed) : 18} km/h`} />
+                <Mini icon={<Droplets size={12} />} label={t("humidity")} value={`${wx?.humidity ?? 78}%`} />
+                <Mini icon={<Thermometer size={12} />} label={t("maxTemp")} value={`${wx ? Math.round(wx.temp + 2) : 32}°C`} />
+                <Mini icon={<Thermometer size={12} />} label={t("minTemp")} value={`${wx ? Math.round(wx.temp - 6) : 24}°C`} />
+                <Mini icon={<Wind size={12} />} label={t("wind")} value={`${wx ? Math.round(wx.windSpeed) : 18} km/h`} />
               </div>
               <div className="mt-3 flex justify-between text-[9px] text-muted-foreground">
-                <span>Source: IMD &amp; ISRO Model Blend</span><span>Updated: {time}</span>
+                <span>{t("sourceLine")}</span><span>{t("updated")}: {time}</span>
               </div>
             </div>
 
             <div className="glass rounded-2xl p-4 border-destructive/40">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold">Hyper-Local Alert</span>
-                <span className="text-[9px] bg-destructive/20 text-destructive border border-destructive/40 px-1.5 py-0.5 rounded">HIGH PRIORITY</span>
+                <span className="text-xs font-semibold">{t("hyperLocalAlert")}</span>
+                <span className="text-[9px] bg-destructive/20 text-destructive border border-destructive/40 px-1.5 py-0.5 rounded">{t("highPriority")}</span>
               </div>
               <div className="flex gap-2">
                 <AlertTriangle className="text-destructive shrink-0" />
-                <div className="text-xs">Thunderstorm with lightning expected in {pos?.place.split(",")[0] ?? "your area"} and surroundings.</div>
+                <div className="text-xs">{t("thunderstormMsg", { area: placeShort })}</div>
               </div>
               <div className="grid grid-cols-2 gap-2 mt-3 text-[10px]">
-                <div><div className="text-muted-foreground">Valid Until</div><div>Today · 20:00 IST</div></div>
-                <div><div className="text-muted-foreground">Area Affected</div><div>{pos?.place ?? "—"} +4 districts</div></div>
+                <div><div className="text-muted-foreground">{t("validUntil")}</div><div>Today · 20:00 IST</div></div>
+                <div><div className="text-muted-foreground">{t("areaAffected")}</div><div>{pos?.place ?? "—"} +4</div></div>
               </div>
-              <button className="mt-3 w-full py-2 rounded-lg bg-destructive/20 border border-destructive/40 text-destructive text-xs font-semibold">View Safety Guidelines →</button>
+              <button className="mt-3 w-full py-2 rounded-lg bg-destructive/20 border border-destructive/40 text-destructive text-xs font-semibold">{t("viewSafety")}</button>
             </div>
           </div>
         </div>
 
-        {/* Status strip */}
         <div className="glass rounded-2xl p-4 mt-5 grid grid-cols-2 md:grid-cols-5 gap-4 items-center text-xs">
           <div>
             <div className="font-bold text-sm">ISRO BHUVAN 2.0</div>
-            <div className="text-[10px] text-muted-foreground">Secure · Reliable · Advanced</div>
+            <div className="text-[10px] text-muted-foreground">{t("bhuvanTag")}</div>
           </div>
-          <Status icon={<ShieldCheck size={14} />} label="Data Integrity" value="100% Verified" />
-          <Status icon={<Satellite size={14} />} label="Satellite Coverage" value="100% Active" />
-          <Status icon={<RadarIcon size={14} />} label="Uptime" value="99.98%" />
-          <Status icon={<Satellite size={14} />} label="Next Pass" value={`00:${mm}:${ss}`} sub="Resourcesat-2A" />
+          <Status icon={<ShieldCheck size={14} />} label={t("dataIntegrity")} value={t("verified100")} />
+          <Status icon={<Satellite size={14} />} label={t("satCoverage")} value={t("active100")} />
+          <Status icon={<RadarIcon size={14} />} label={t("uptime")} value="99.98%" />
+          <Status icon={<Satellite size={14} />} label={t("nextPass")} value={`00:${mm}:${ss}`} sub="Resourcesat-2A" />
         </div>
 
         {!user && (
           <div className="mt-4 text-center text-sm text-muted-foreground">
-            <Link to="/auth" className="text-[color:var(--orange)] underline">Sign in</Link> to save regions and customize alerts.
-            <span className="ml-1">Tick {tick}s</span>
+            <Link to="/auth" className="text-[color:var(--orange)] underline">{t("signIn")}</Link>
+            <span className="ml-1">· Tick {tick}s</span>
           </div>
         )}
       </div>
