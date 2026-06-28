@@ -7,8 +7,8 @@ import earthImg from "@/assets/earth.jpg";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in · ClimateVerse" },
-      { name: "description", content: "Sign in to your personal ClimateVerse dashboard." },
+      { title: "Sign in · VyomVision" },
+      { name: "description", content: "Sign in to your personal VyomVision dashboard." },
     ],
   }),
   component: Auth,
@@ -48,7 +48,7 @@ function Auth() {
         <div className="max-w-sm mx-auto glass rounded-2xl p-7">
           <div className="flex items-center gap-2 mb-1">
             <Globe2 className="text-[color:var(--cyan)]" />
-            <span className="font-bold">ClimateVerse</span>
+            <span className="font-bold">VyomVision</span>
           </div>
           <h1 className="text-2xl font-bold mt-3">{mode === "signin" ? "Welcome back" : "Create account"}</h1>
           <p className="text-xs text-muted-foreground mt-1">Personalized dashboard, saved regions, alerts.</p>

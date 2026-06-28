@@ -1,7 +1,8 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Languages, LogOut, User as UserIcon, Radar } from "lucide-react";
+import { Languages, LogOut, User as UserIcon, Radar, Sun, Moon } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n, ACTIVE_LANGS, SOON_LANGS } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { useState } from "react";
 import logoImg from "@/assets/earth.jpg";
 
@@ -9,6 +10,7 @@ export function Header() {
   const { location } = useRouterState();
   const { user, signOut } = useAuth();
   const { lang, setLang, t } = useI18n();
+  const { theme, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [openLang, setOpenLang] = useState(false);
   const [openUser, setOpenUser] = useState(false);
@@ -30,18 +32,18 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 glass border-b border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 min-w-0">
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
           <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[color:var(--orange)]/60 glow-orange">
             <img src={logoImg} alt="" className="w-full h-full object-cover" />
           </div>
           <div className="leading-tight">
-            <div className="font-bold text-sm">ClimateVerse</div>
+            <div className="font-bold text-sm">VyomVision</div>
             <div className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">India Climate Digital Twin</div>
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1.5">
+        <nav className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar flex-1 justify-center">
           {link("/", t("overview"))}
           {link("/dashboard", t("states"))}
           {link("/risk", t("risk"))}
@@ -50,7 +52,14 @@ export function Header() {
           {link("/me", user ? t("myRegion") : t("locateMe"))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            className="p-1.5 rounded-full border border-border hover:bg-secondary"
+          >
+            {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+          </button>
           <div className="relative">
             <button
               onClick={() => setOpenLang((v) => !v)}
@@ -59,7 +68,7 @@ export function Header() {
               <Languages size={14} /> {current.short}
             </button>
             {openLang && (
-              <div className="absolute right-0 mt-1 glass rounded-lg p-1 max-h-80 overflow-y-auto w-48 z-50">
+              <div className="absolute right-0 mt-1 glass rounded-lg p-1 max-h-64 overflow-y-auto w-48 z-50">
                 {ACTIVE_LANGS.map((l) => (
                   <button key={l.code} onClick={() => { setLang(l.code); setOpenLang(false); }}
                     className={`w-full text-left px-2.5 py-1.5 rounded text-sm hover:bg-secondary ${lang===l.code?"text-[color:var(--orange)]":""}`}>

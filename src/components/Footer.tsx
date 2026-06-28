@@ -11,7 +11,7 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-2">
             <Globe2 className="text-[color:var(--cyan)]" size={18} />
-            <span className="font-bold">ClimateVerse</span>
+            <span className="font-bold">VyomVision</span>
           </div>
           <p className="text-xs text-muted-foreground mt-2 max-w-xs">{t("tagline")}</p>
         </div>
@@ -32,7 +32,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-border py-3 text-center text-[10px] text-muted-foreground">
-        © {new Date().getFullYear()} ClimateVerse · {t("poweredBy")}
+        © {new Date().getFullYear()} VyomVision · {t("poweredBy")}
       </div>
     </footer>
   );

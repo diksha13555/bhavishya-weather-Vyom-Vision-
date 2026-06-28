@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/risk")({
   head: () => ({
     meta: [
-      { title: "Risk Model · ClimateVerse" },
+      { title: "Risk Model · VyomVision" },
       { name: "description", content: "Multi-layer state climate risk model — drought, heat, flood, cyclone, AQI." },
     ],
   }),

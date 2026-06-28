@@ -7,7 +7,7 @@ import { TrendingUp, Calendar, Zap } from "lucide-react";
 export const Route = createFileRoute("/simulator")({
   head: () => ({
     meta: [
-      { title: "What-If Simulator · ClimateVerse" },
+      { title: "What-If Simulator · VyomVision" },
       { name: "description", content: "Cross-variable climate simulation with historical presets and multi-year trajectory." },
     ],
   }),

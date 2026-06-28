@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
+import { ThemeProvider } from "@/lib/theme";
 import { Header } from "@/components/Header";
 import { NewsTicker } from "@/components/NewsTicker";
 import { Chatbot } from "@/components/Chatbot";
@@ -58,9 +59,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ClimateVerse · ISRO Climate Digital Twin" },
+      { title: "VyomVision · ISRO Climate Digital Twin" },
       { name: "description", content: "Live 3D climate intelligence for India — temperature, rainfall, disaster risk, AI insight." },
-      { property: "og:title", content: "ClimateVerse" },
+      { property: "og:title", content: "VyomVision" },
       { property: "og:description", content: "Live climate twin of India." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -97,17 +98,19 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <I18nProvider>
-          <div className="min-h-screen flex flex-col">
-            <Header />
-            <NewsTicker />
-            <main className="flex-1">
-              <Outlet />
-            </main>
-            <Footer />
-            <Chatbot />
-          </div>
-        </I18nProvider>
+        <ThemeProvider>
+          <I18nProvider>
+            <div className="min-h-screen flex flex-col">
+              <Header />
+              <NewsTicker />
+              <main className="flex-1">
+                <Outlet />
+              </main>
+              <Footer />
+              <Chatbot />
+            </div>
+          </I18nProvider>
+        </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

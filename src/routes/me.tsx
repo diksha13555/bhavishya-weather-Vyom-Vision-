@@ -11,7 +11,7 @@ import { fetchWeather, type Weather } from "@/lib/weather";
 export const Route = createFileRoute("/me")({
   head: () => ({
     meta: [
-      { title: "My Region · ClimateVerse" },
+      { title: "My Region · VyomVision" },
       { name: "description", content: "Personal command center with localized climate intel." },
     ],
   }),
@@ -52,16 +52,20 @@ function Me() {
 
   const locate = () => {
     setPhase("locating"); setPos(null); setWx(null);
-    // Hard timeout so we NEVER hang forever
+    // Hard timeout so we NEVER hang forever — fall back to Patiala
     const timeout = setTimeout(() => {
-      // Default to Patiala, Punjab if geolocation stalls / denied
       finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 });
     }, 2800);
+    // Defensive: if even the fallback hasn't resolved in 9s, surface an error UI
+    const errorGuard = setTimeout(() => {
+      setPhase((p) => (p === "locating" ? "error" : p));
+    }, 9000);
+    const done = () => { clearTimeout(timeout); clearTimeout(errorGuard); };
 
     if (typeof navigator !== "undefined" && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         async (p) => {
-          clearTimeout(timeout);
+          done();
           const place = await reverseGeocode(p.coords.latitude, p.coords.longitude).catch(() => "Your location");
           finalize({
             lat: p.coords.latitude, lon: p.coords.longitude,
@@ -69,9 +73,13 @@ function Me() {
             place, elevation: Math.round(p.coords.altitude ?? 0),
           });
         },
-        () => { clearTimeout(timeout); finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 }); },
+        () => { done(); finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 }); },
         { timeout: 2500, enableHighAccuracy: false }
       );
+    } else {
+      // No geolocation API at all
+      done();
+      finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 });
     }
   };
 
@@ -192,6 +200,14 @@ function Me() {
                       <div className="text-xs text-muted-foreground mt-2">Acquiring satellites…</div>
                     </div>
                   )}
+                  {phase === "error" && (
+                    <div className="relative text-center max-w-xs">
+                      <AlertTriangle className="mx-auto text-destructive" />
+                      <div className="text-sm font-semibold mt-2">Couldn't lock GPS signal</div>
+                      <div className="text-xs text-muted-foreground mt-1">Check location permissions or your network and try again.</div>
+                      <button onClick={locate} className="mt-3 px-4 py-1.5 rounded-full bg-[color:var(--orange)] text-[color:var(--accent-foreground)] text-xs font-semibold">Retry</button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-4 flex justify-between text-[11px] text-muted-foreground">
@@ -208,9 +224,9 @@ function Me() {
                 <div className="flex items-center gap-2 mb-3"><Heart size={14} className="text-[color:var(--orange)]" /><span className="font-semibold text-sm">Saved regions</span></div>
                 <div className="space-y-2">
                   {savedRegions.map((r) => (
-                    <div key={r} className="flex items-center justify-between px-3 py-2 rounded-lg border border-border">
-                      <span className="text-sm">{r}</span>
-                      <button onClick={() => removeRegion(r)} className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1"><Trash2 size={12} />Remove</button>
+                    <div key={r} className="flex items-center justify-between px-3 py-2 rounded-lg border border-[color:var(--cyan)]/30 bg-background/40">
+                      <span className="text-sm font-medium text-foreground">{r}</span>
+                      <button onClick={() => removeRegion(r)} className="text-xs text-foreground/70 hover:text-destructive flex items-center gap-1"><Trash2 size={12} />Remove</button>
                     </div>
                   ))}
                   {savedRegions.length === 0 && <div className="text-xs text-muted-foreground">No saved regions yet.</div>}
