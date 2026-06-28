@@ -41,7 +41,7 @@ export function Chatbot() {
               <Bot size={18} className="text-[color:var(--cyan)]" />
               <div>
                 <div className="text-sm font-semibold">VyomVision Assistant</div>
-                <div className="text-[10px] text-muted-foreground">Powered by Lovable AI</div>
+                <div className="text-[10px] text-muted-foreground">Powered by  AI</div>
               </div>
             </div>
 
