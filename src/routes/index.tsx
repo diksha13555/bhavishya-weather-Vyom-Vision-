@@ -10,7 +10,7 @@ import { Tractor, Building2, Waves, Zap } from "lucide-react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ClimateVerse · ISRO Climate Digital Twin for India" },
+      { title: "VyomVision · ISRO Climate Digital Twin for India" },
       { name: "description", content: "Live 3D climate dashboard of India — temperature, rainfall, disaster risk, AI-powered insights." },
     ],
   }),

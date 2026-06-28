@@ -36,7 +36,7 @@ export function Header() {
             <img src={logoImg} alt="" className="w-full h-full object-cover" />
           </div>
           <div className="leading-tight">
-            <div className="font-bold text-sm">ClimateVerse</div>
+            <div className="font-bold text-sm">VyomVision</div>
             <div className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">India Climate Digital Twin</div>
           </div>
         </Link>

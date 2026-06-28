@@ -11,7 +11,7 @@ import { fetchWeather, type Weather } from "@/lib/weather";
 export const Route = createFileRoute("/me")({
   head: () => ({
     meta: [
-      { title: "My Region · ClimateVerse" },
+      { title: "My Region · VyomVision" },
       { name: "description", content: "Personal command center with localized climate intel." },
     ],
   }),

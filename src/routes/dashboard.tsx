@@ -5,7 +5,7 @@ import { AlertTriangle, Activity, MapPin, Sparkles } from "lucide-react";
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard · ClimateVerse" },
+      { title: "Dashboard · VyomVision" },
       { name: "description", content: "Compare states by rainfall, temperature, and disaster risk across India." },
     ],
   }),
@@ -45,7 +45,7 @@ function Dashboard() {
     <div className="starfield min-h-[calc(100vh-3.5rem)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         <header>
-          <h1 className="text-3xl font-bold">ClimateVerse · Overview</h1>
+          <h1 className="text-3xl font-bold">VyomVision · Overview</h1>
           <p className="text-sm text-muted-foreground">India climate digital twin · cross-state intelligence</p>
         </header>
 

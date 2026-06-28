@@ -40,7 +40,7 @@ export function Chatbot() {
             <div className="px-4 py-3 border-b border-border flex items-center gap-2">
               <Bot size={18} className="text-[color:var(--cyan)]" />
               <div>
-                <div className="text-sm font-semibold">ClimateVerse Assistant</div>
+                <div className="text-sm font-semibold">VyomVision Assistant</div>
                 <div className="text-[10px] text-muted-foreground">Powered by Lovable AI</div>
               </div>
             </div>

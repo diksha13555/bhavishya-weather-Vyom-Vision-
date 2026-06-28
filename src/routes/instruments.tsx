@@ -7,7 +7,7 @@ import { Sun, Cloud, CloudRain, CloudSnow, Zap } from "lucide-react";
 export const Route = createFileRoute("/instruments")({
   head: () => ({
     meta: [
-      { title: "Instruments · ClimateVerse" },
+      { title: "Instruments · VyomVision" },
       { name: "description", content: "Doppler radar, gauges and forecast strip — live weather instruments." },
     ],
   }),

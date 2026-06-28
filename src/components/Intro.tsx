@@ -69,7 +69,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
             transition={{ delay: 0.4 }}
             className="mt-10 text-5xl md:text-7xl font-bold tracking-tight text-glow"
           >
-            ClimateVerse
+            VyomVision
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}

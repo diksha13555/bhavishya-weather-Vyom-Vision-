@@ -58,9 +58,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ClimateVerse · ISRO Climate Digital Twin" },
+      { title: "VyomVision · ISRO Climate Digital Twin" },
       { name: "description", content: "Live 3D climate intelligence for India — temperature, rainfall, disaster risk, AI insight." },
-      { property: "og:title", content: "ClimateVerse" },
+      { property: "og:title", content: "VyomVision" },
       { property: "og:description", content: "Live climate twin of India." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
