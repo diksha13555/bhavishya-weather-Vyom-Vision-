@@ -1,7 +1,8 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Languages, LogOut, User as UserIcon, Radar } from "lucide-react";
+import { Languages, LogOut, User as UserIcon, Radar, Sun, Moon } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n, ACTIVE_LANGS, SOON_LANGS } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { useState } from "react";
 import logoImg from "@/assets/earth.jpg";
 
@@ -9,6 +10,7 @@ export function Header() {
   const { location } = useRouterState();
   const { user, signOut } = useAuth();
   const { lang, setLang, t } = useI18n();
+  const { theme, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [openLang, setOpenLang] = useState(false);
   const [openUser, setOpenUser] = useState(false);
