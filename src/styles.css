@@ -174,3 +174,9 @@
   to { transform: rotate(360deg); }
 }
 .radar-sweep { animation: radar-sweep 4s linear infinite; transform-origin: center; }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+

@@ -52,16 +52,20 @@ function Me() {
 
   const locate = () => {
     setPhase("locating"); setPos(null); setWx(null);
-    // Hard timeout so we NEVER hang forever
+    // Hard timeout so we NEVER hang forever — fall back to Patiala
     const timeout = setTimeout(() => {
-      // Default to Patiala, Punjab if geolocation stalls / denied
       finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 });
     }, 2800);
+    // Defensive: if even the fallback hasn't resolved in 9s, surface an error UI
+    const errorGuard = setTimeout(() => {
+      setPhase((p) => (p === "locating" ? "error" : p));
+    }, 9000);
+    const done = () => { clearTimeout(timeout); clearTimeout(errorGuard); };
 
     if (typeof navigator !== "undefined" && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         async (p) => {
-          clearTimeout(timeout);
+          done();
           const place = await reverseGeocode(p.coords.latitude, p.coords.longitude).catch(() => "Your location");
           finalize({
             lat: p.coords.latitude, lon: p.coords.longitude,
@@ -69,9 +73,13 @@ function Me() {
             place, elevation: Math.round(p.coords.altitude ?? 0),
           });
         },
-        () => { clearTimeout(timeout); finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 }); },
+        () => { done(); finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 }); },
         { timeout: 2500, enableHighAccuracy: false }
       );
+    } else {
+      // No geolocation API at all
+      done();
+      finalize({ lat: 30.3398, lon: 76.3869, accuracy: 5, place: "Patiala, Punjab", elevation: 250 });
     }
   };
 
