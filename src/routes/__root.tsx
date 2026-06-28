@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
+import { ThemeProvider } from "@/lib/theme";
 import { Header } from "@/components/Header";
 import { NewsTicker } from "@/components/NewsTicker";
 import { Chatbot } from "@/components/Chatbot";
@@ -97,17 +98,19 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <I18nProvider>
-          <div className="min-h-screen flex flex-col">
-            <Header />
-            <NewsTicker />
-            <main className="flex-1">
-              <Outlet />
-            </main>
-            <Footer />
-            <Chatbot />
-          </div>
-        </I18nProvider>
+        <ThemeProvider>
+          <I18nProvider>
+            <div className="min-h-screen flex flex-col">
+              <Header />
+              <NewsTicker />
+              <main className="flex-1">
+                <Outlet />
+              </main>
+              <Footer />
+              <Chatbot />
+            </div>
+          </I18nProvider>
+        </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
