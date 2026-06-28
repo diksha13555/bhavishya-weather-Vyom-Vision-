@@ -6,6 +6,7 @@ import { WeatherCard } from "@/components/WeatherCard";
 import { INDIA_STATES, type StateInfo } from "@/lib/india-data";
 import { motion } from "framer-motion";
 import { Tractor, Building2, Waves, Zap } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,13 +19,14 @@ export const Route = createFileRoute("/")({
 });
 
 const SECTORS = [
-  { id: "agri", label: "Agriculture", icon: Tractor },
-  { id: "urban", label: "Urban", icon: Building2 },
-  { id: "coastal", label: "Coastal", icon: Waves },
-  { id: "energy", label: "Energy", icon: Zap },
+  { id: "agri", labelKey: "sectorAgri", icon: Tractor },
+  { id: "urban", labelKey: "sectorUrban", icon: Building2 },
+  { id: "coastal", labelKey: "sectorCoastal", icon: Waves },
+  { id: "energy", labelKey: "sectorEnergy", icon: Zap },
 ];
 
 function Home() {
+  const { t } = useI18n();
   const [showIntro, setShowIntro] = useState(true);
   const [selected, setSelected] = useState<StateInfo | null>(INDIA_STATES[0]);
   const [sector, setSector] = useState("agri");
@@ -41,11 +43,9 @@ function Home() {
             className="text-center mb-6"
           >
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight">
-              India · <span className="text-[color:var(--cyan)] text-glow">Live Climate Twin</span>
+              {t("homeTitleA")} <span className="text-[color:var(--cyan)] text-glow">{t("homeTitleB")}</span>
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Pick a state on the 3D map for real-time conditions and AI-driven risk insight.
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("homeSubtitle")}</p>
           </motion.div>
 
           <div className="flex flex-wrap justify-center gap-2 mb-6">
@@ -62,7 +62,7 @@ function Home() {
                       : "border-border hover:bg-secondary"
                   }`}
                 >
-                  <Icon size={14} /> {s.label} Risk Overlay
+                  <Icon size={14} /> {t(s.labelKey)} {t("riskOverlay")}
                 </button>
               );
             })}
